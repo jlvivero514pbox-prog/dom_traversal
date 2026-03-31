@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DOM Traversal Interactive</title>
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+        }
+
+        .grandparent {
+            background: yellow;
+            padding: 20px;
+        }
+
+        .parent {
+            background: lightblue;
+            margin: 10px;
+            padding: 10px;
+        }
+
+        .child {
+            background: pink;
+            margin: 5px;
+            padding: 5px;
+        }
+
+        .highlight {
+            border: 3px solid red;
+        }
+
+        button {
+            margin: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div>
+    <p>Name: JOHN LARRY E. VIVERO</p>
+    <p>Sex: Male</p>
+    <p>Address: Palale, San Jose, Camarines Sur</p>
+    <p>Course/Year/Section: BSIT2D</p>
+    <p>School: PARTIDO STATE UNIVERSITY</p>
+    <p>Semester & AY: 2nd Semester 2025-2026</p>
+    <p>Subject: Event Driven Programming</p>
+    <p>Instructor: Arjay F. Abio</p>
+</div>
+
+<h2>DOM Traversal Interactive</h2>
+
+<div class="grandparent" id="gp">
+    Grandparent
+
+    <div class="parent">
+        Parent 1
+        <div class="child">Child 1</div>
+        <div class="child">Child 2</div>
+    </div>
+
+    <div class="parent">
+        Parent 2
+        <div class="child">Child 3</div>
+        <div class="child">Child 4</div>
+    </div>
+</div>
+
+<br>
+<button onclick="down()">Traverse Down</button>
+<button onclick="up()">Traverse Up</button>
+<button onclick="next()">Traverse Next Sibling</button>
+<button onclick="prev()">Traverse Prev Sibling</button>
+<button onclick="add()">Add Child</button>
+<button onclick="del()">Delete Current</button>
+
+<script>
+let current = null;
+
+// SELECT NODE
+document.querySelectorAll(".grandparent, .parent, .child").forEach(el => {
+    el.addEventListener("click", function(e){
+        e.stopPropagation();
+
+        if(current) current.classList.remove("highlight");
+        current = this;
+        current.classList.add("highlight");
+    });
+});
+
+// Traverse DOWN
+function down(){
+    if(!current) return;
+
+    let c = current.querySelector(":scope > div");
+
+    if(c){
+        current.classList.remove("highlight");
+        current = c;
+        current.classList.add("highlight");
+    }
+}
+
+// Traverse UP 
+function up(){
+    if(!current) return;
+
+    let p = current.parentElement;
+
+    if(p){
+        current.classList.remove("highlight");
+        current = p;
+        current.classList.add("highlight");
+    }
+}
+
+// Traverse NEXT Sibling
+function next(){
+    if(!current) return;
+
+    let n = current.nextElementSibling;
+
+    if(n){
+        current.classList.remove("highlight");
+        current = n;
+        current.classList.add("highlight");
+    }
+}
+
+// Traverse PREV Sibling
+function prev(){
+    if(!current) return;
+
+    let p = current.previousElementSibling;
+
+    if(p){
+        current.classList.remove("highlight");
+        current = p;
+        current.classList.add("highlight");
+    }
+}
+
+// ADD Child
+function add(){
+    if(!current) return;
+
+    if(current.classList.contains("grandparent")){
+        let p = document.createElement("div");
+        p.className = "parent";
+        p.innerHTML = "New Parent <div class='child'>Child</div><div class='child'>Child</div>";
+        current.appendChild(p);
+        addClick(p);
+    }
+    else if(current.classList.contains("parent")){
+        let c = document.createElement("div");
+        c.className = "child";
+        c.innerText = "New Child";
+        current.appendChild(c);
+        addClick(c);
+    }
+    else{
+        alert("Not allowed");
+    }
+}
+
+// DELETE Current
+function del(){
+    if(!current) return;
+
+    if(current.classList.contains("grandparent")){
+        alert("Cannot delete grandparent");
+        return;
+    }
+
+    current.remove();
+    current = null;
+}
+
+function addClick(el){
+    el.addEventListener("click", function(e){
+        e.stopPropagation();
+        if(current) current.classList.remove("highlight");
+        current = this;
+        current.classList.add("highlight");
+    });
+
+    el.querySelectorAll(".child").forEach(c=>{
+        c.addEventListener("click", function(e){
+            e.stopPropagation();
+            if(current) current.classList.remove("highlight");
+            current = this;
+            current.classList.add("highlight");
+        });
+    });
+}
+</script>
+
+</body>
+</html>
